@@ -37,8 +37,8 @@ function Navbar() {
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center space-x-2">
-            <img src={navLogo} alt="Nabha Health Connect" className="w-8 h-8 rounded-lg object-contain" />
-            <span className="text-xl font-bold text-gray-900">Nabha Health Connect</span>
+            <img src={navLogo} alt="Health Connect" className="w-8 h-8 rounded-lg object-contain" />
+            <span className="text-xl font-bold text-gray-900">Health Connect</span>
           </Link>
 
           <div className="hidden md:flex items-center space-x-8">

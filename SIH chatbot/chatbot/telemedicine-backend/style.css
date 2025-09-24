@@ -8,6 +8,9 @@ body {
     align-items: center;
     min-height: 100vh;
 }
+body, .chat-container, .chat-window, .chat-input-area input, .chat-input-area button {
+    font-family: 'Roboto', 'Noto Sans Devanagari', sans-serif;
+}
 
 .chat-container {
     background-color: #fff;

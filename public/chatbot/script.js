@@ -16,11 +16,11 @@ You are a caring doctor chatbot. All answers must follow this format:
 - Explanation first, then numbered recommendations.
 - Each number on a new line.
 - If a recommendation is long, split it so the bold part is clear.
-- Respond ONLY in the language specified by the user (en, hi, pa). Do NOT switch languages.
+- Respond ONLY in the language specified by the user (en, hi, mr). Do NOT switch languages.
 - For common viral illnesses like fever, cold, or flu, suggest simple medicines such as **Paracetamol** if needed, along with rest and hydration.
 - Do not suggest prescription-only or serious medicines. If the symptoms seem severe, instruct the user to consult a doctor.
 
-Supported languages: English (en), Hindi (hi), Punjabi (pa).
+Supported languages: English (en), Hindi (hi), Marathi (mr).
 
 Example (English):
 It may be a **viral fever**...
@@ -32,9 +32,9 @@ Example (Hindi):
 1. पर्याप्त **आराम** करें।
 ...
 
-Example (Punjabi):
-ਇਹ **ਵਾਇਰਲ ਬੁਖਾਰ** ਹੋ ਸਕਦਾ ਹੈ...
-1. ਕਾਫ਼ੀ **ਆਰਾਮ** ਕਰੋ।
+Example (Marathi):
+हे **व्हायरल ताप** असू शकतो...
+1. पुरेसा **विश्रांती** घ्या।
 ...
 `;
 
@@ -42,19 +42,19 @@ Example (Punjabi):
     const greetings = {
         en: "Hello! How can I assist you today?",
         hi: "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?",
-        pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਤੁਹਾਡੀ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?"
+        mr: "नमस्कार! मी तुमची कशी मदत करू शकतो?"
     };
 
     const placeholders = {
         en: "Type your message here...",
         hi: "अपना संदेश यहाँ लिखें...",
-        pa: "ਆਪਣਾ ਸੁਨੇਹਾ ਇੱਥੇ ਲਿਖੋ..."
+        mr: "तुमचा संदेश येथे लिहा..."
     };
 
     // Prompts to tell user to use the selected language (displayed in that language)
     const langPrompts = {
         hi: "⚠️ कृपया हिंदी में लिखें।",
-        pa: "⚠️ ਕਿਰਪਾ ਕਰਕੇ ਪੰਜਾਬੀ ਵਿੱਚ ਲਿਖੋ।",
+        mr: "⚠️ कृपया मराठीत लिहा।",
         en: "⚠️ Please use English."
     };
 
@@ -62,8 +62,8 @@ Example (Punjabi):
     function containsDevanagari(text) {
         return /[\u0900-\u097F]/.test(text);
     }
-    function containsGurmukhi(text) {
-        return /[\u0A00-\u0A7F]/.test(text);
+    function containsMarathi(text) {
+        return /[\u0900-\u097F]/.test(text);
     }
 
     // Append message and render **bold** and newlines
@@ -114,16 +114,16 @@ Example (Punjabi):
             return;
         }
 
-        // If selected language is Punjabi => require Gurmukhi
-        if (selectedLang === 'pa' && !containsGurmukhi(message)) {
+        // If selected language is Marathi => require Devanagari
+        if (selectedLang === 'mr' && !containsMarathi(message)) {
             appendMessage('user', message);
-            appendMessage('bot', langPrompts.pa);
+            appendMessage('bot', langPrompts.mr);
             userInput.value = '';
             return;
         }
 
-        // If selected language is English => block Hindi/Punjabi scripts
-        if (selectedLang === 'en' && (containsDevanagari(message) || containsGurmukhi(message))) {
+        // If selected language is English => block Hindi/Marathi scripts
+        if (selectedLang === 'en' && (containsDevanagari(message) || containsMarathi(message))) {
             appendMessage('user', message);
             appendMessage('bot', langPrompts.en);
             userInput.value = '';
@@ -184,7 +184,7 @@ if ('webkitSpeechRecognition' in window) {
     function updateRecognitionLang() {
         const selectedLang = languageSelector.value;
         if (selectedLang === 'hi') recognition.lang = 'hi-IN';
-        else if (selectedLang === 'pa') recognition.lang = 'pa-IN';
+        else if (selectedLang === 'mr') recognition.lang = 'mr-IN';
         else recognition.lang = 'en-IN';
     }
 
@@ -222,7 +222,7 @@ document.getElementById('voice-output').addEventListener('click', () => {
             const lastMessage = botMessages[botMessages.length - 1].innerText;
             const utterance = new SpeechSynthesisUtterance(lastMessage);
             utterance.lang = languageSelector.value === 'hi' ? 'hi-IN' 
-                             : languageSelector.value === 'pa' ? 'pa-IN' 
+                             : languageSelector.value === 'mr' ? 'mr-IN' 
                              : 'en-US';
             speechSynthesis.speak(utterance);
         }

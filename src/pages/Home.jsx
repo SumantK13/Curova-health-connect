@@ -44,10 +44,10 @@ function Home() {
         <div className="relative z-10 max-w-7xl mx-auto w-full px-6 py-16">
           <div className="max-w-2xl">
             <p className="text-sm md:text-base tracking-wide text-gray-100/90 uppercase mb-3">
-              Bringing Healthcare to Rural Punjab
+              Bringing Healthcare to Rural Areas
             </p>
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-8">
-              Better Healthcare Access for Nabha & 173 Villages
+              Better Healthcare Access for  Villages
             </h1>
             <div className="flex flex-col sm:flex-row gap-4">
             <Link to={currentUser ? '/profile' : '/auth'} className="inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 text-base font-semibold shadow-lg transition">
@@ -78,10 +78,9 @@ function Home() {
       {/* About / Problem Section */}
       <section id="about" className="bg-white">
         <div className="max-w-4xl mx-auto px-6 py-16 md:py-20 text-center">
-          <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-6">Healthcare Challenges in Nabha</h2>
+          <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-6">Healthcare Challenges in Rural Areas</h2>
           <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-            Nabha and surrounding rural areas face major healthcare challenges. With only 11 doctors for 23 sanctioned posts, patients from 173 villages travel long distances, often to find specialists unavailable or medicines out of stock. Poor roads and lack of sanitation further worsen access.
-          </p>
+            Rural areas face major healthcare challenges. </p>
         </div>
       </section>
 

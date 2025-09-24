@@ -126,7 +126,7 @@ function Auth() {
                   <circle cx="12" cy="8" r="3" />
                 </svg>
               </div>
-              <div className="text-xl font-semibold">Nabha Telemedicine</div>
+              <div className="text-xl font-semibold">Telemedicine</div>
             </div>
           </div>
 
