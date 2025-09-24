@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const languageSelector = document.getElementById('lang');
 
     // Frontend calls Vite dev proxy (configured in vite.config.js)
-    const API_PROXY_URL = '/api/gemini-chat';
+    const API_PROXY_URL = 'http://localhost:3001/api/gemini-chat';
 
     // --- SYSTEM INSTRUCTION: enforce replies ONLY in selected language ---
     const SYSTEM_INSTRUCTION = `
@@ -141,7 +141,7 @@ Example (Punjabi):
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    model: "gemini-2.0-flash",
+                    model: "gemini-1.5-flash",
                     contents: [{ role: "user", parts: [{ text: userMessageForModel }] }],
                     systemInstruction: SYSTEM_INSTRUCTION,
                     generationConfig: { temperature: 0.7, maxOutputTokens: 500 }

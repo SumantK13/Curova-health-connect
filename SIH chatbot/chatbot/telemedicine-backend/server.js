@@ -1,6 +1,6 @@
 import express from 'express';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import cors from 'cors'; // Required for cross-origin requests from your frontend
+import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -8,73 +8,69 @@ import dotenv from 'dotenv';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Try loading .env from multiple likely locations
-const candidateEnvPaths = [
-    path.join(__dirname, '.env'),
-    path.join(process.cwd(), '.env'),
-    path.join(__dirname, '..', '.env'),
-    path.join(__dirname, '..', '..', '.env')
-];
+// Load .env file
+dotenv.config({ path: path.join(__dirname, '.env') });
 
-let loadedEnvPath = null;
-for (const envPath of candidateEnvPaths) {
-    const result = dotenv.config({ path: envPath });
-    if (result.parsed) {
-        loadedEnvPath = envPath;
-        break;
-    }
-}
-
-console.log('dotenv: searched', candidateEnvPaths);
-console.log('dotenv: loaded from', loadedEnvPath || 'none');
-console.log("DEBUG -> Loaded key:", process.env.GEMINI_API_KEY);
-
-const API_KEY = process.env.GEMINI_API_KEY; 
+// Validate API key
+const API_KEY = process.env.GEMINI_API_KEY;
 if (!API_KEY) {
-    console.error("GEMINI_API_KEY environment variable not set.");
+    console.error('❌ GEMINI_API_KEY is missing from .env file');
     process.exit(1);
 }
+
+const masked = `${'*'.repeat(Math.max(API_KEY.length - 4, 0))}${API_KEY.slice(-4)}`;
+console.log('✅ GEMINI_API_KEY loaded:', masked);
+
 const app = express();
-const port = process.env.PORT || 3000; // Or any other port
-// Replace with your actual Google Gemini API Key
+const port = process.env.PORT || 3001;
 
-
-
-
+// Initialize Google Generative AI
 const genAI = new GoogleGenerativeAI(API_KEY);
 
-app.use(cors()); // Enable CORS for your frontend
-app.use(express.json()); // To parse JSON request bodies
+app.use(cors());
+app.use(express.json());
 
-// Serve static files from your frontend directory (optional, but good practice)
 app.use(express.static(__dirname));
 app.get('/', (_req, res) => {
     res.send('Telemedicine backend is running');
 });
 
+app.get('/health', (_req, res) => {
+    res.json({ ok: true, keyPresent: Boolean(API_KEY) });
+});
 
 app.post('/api/gemini-chat', async (req, res) => {
     try {
-        const { model, contents, systemInstruction, generationConfig } = req.body;
-        const userMessage = contents?.[0]?.parts?.[0]?.text || "";
-
-        // ✅ Simple keyword check (basic demo filter)
-        const medicalKeywords = [
-            "fever","cold","cough","pain","doctor","medicine","symptom","health",
-            "injury","infection","headache","stomach","flu","disease","treatment",
-            "hospital","sick","illness","injured","blood","pressure","diabetes"
-        ];
-
-        const isMedical = medicalKeywords.some(kw => userMessage.toLowerCase().includes(kw));
-
-        if (!isMedical) {
-            return res.json({ 
-                text: "⚠ I am a medical assistant and can only answer health-related questions." 
-            });
+        // Validate API key is available
+        if (!API_KEY) {
+            console.error('❌ Request rejected: GEMINI_API_KEY is missing');
+            return res.status(503).json({ error: 'API key not configured on server' });
         }
 
-        // ✅ Forward to Gemini only if medical
-        const aiModel = genAI.getGenerativeModel({ model, systemInstruction });
+        const { model, contents, systemInstruction, generationConfig } = req.body;
+        
+        // Validate required fields
+        if (!contents || !Array.isArray(contents) || contents.length === 0) {
+            return res.status(400).json({ error: 'Contents array is required' });
+        }
+
+        const effectiveModel = model || 'gemini-1.5-flash';
+        
+        console.log('🚀 Forwarding request to Gemini API:', {
+            model: effectiveModel,
+            contentsCount: contents.length,
+            hasSystemInstruction: Boolean(systemInstruction)
+        });
+
+        // Initialize model with system instruction
+        const modelConfig = { model: effectiveModel };
+        if (systemInstruction) {
+            modelConfig.systemInstruction = systemInstruction;
+        }
+        
+        const aiModel = genAI.getGenerativeModel(modelConfig);
+        
+        // Generate content
         const result = await aiModel.generateContent({
             contents,
             generationConfig
@@ -82,18 +78,29 @@ app.post('/api/gemini-chat', async (req, res) => {
 
         const response = await result.response;
         const text = response.text();
-        res.json({ text });
+        
+        console.log('✅ Successfully received response from Gemini API');
+        return res.json({ text });
 
     } catch (error) {
-        console.error('Error calling Gemini API:', error);
-        res.status(500).json({ error: 'Failed to get response from AI', details: error.message });
+        console.error('❌ Error calling Gemini API:', error?.message || error);
+        
+        // Handle specific API errors
+        if (error?.message?.includes('403')) {
+            return res.status(403).json({ 
+                error: 'API key invalid or quota exceeded', 
+                details: error.message 
+            });
+        }
+        
+        return res.status(500).json({ 
+            error: 'Failed to get response from AI', 
+            details: error?.message || String(error) 
+        });
     }
 });
 
-
-
-
 app.listen(port, () => {
     console.log(`Proxy server listening at http://localhost:${port}`);
-    console.log('Ensure GEMINI_API_KEY environment variable is set.');
+    console.log('Ensure GEMINI_API_KEY is set in .env next to server.js.');
 });
