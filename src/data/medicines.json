@@ -1,0 +1,17 @@
+[
+  { "name": "Paracetamol", "quantity": 150, "price": 25.50, "available": true },
+  { "name": "Amoxicillin", "quantity": 0, "price": 45.00, "available": false },
+  { "name": "Ibuprofen", "quantity": 75, "price": 35.75, "available": true },
+  { "name": "Cetirizine", "quantity": 200, "price": 15.25, "available": true },
+  { "name": "Omeprazole", "quantity": 0, "price": 55.00, "available": false },
+  { "name": "Azithromycin", "quantity": 30, "price": 120.00, "available": true },
+  { "name": "Metformin", "quantity": 100, "price": 28.50, "available": true },
+  { "name": "Aspirin", "quantity": 0, "price": 12.00, "available": false },
+  { "name": "Dolo 650", "quantity": 25, "price": 18.75, "available": true },
+  { "name": "Vitamin D3", "quantity": 180, "price": 65.00, "available": true },
+  { "name": "Ranitidine", "quantity": 0, "price": 32.50, "available": false },
+  { "name": "Amiodarone", "quantity": 50, "price": 85.25, "available": true },
+  { "name": "Atorvastatin", "quantity": 120, "price": 42.00, "available": true },
+  { "name": "Losartan", "quantity": 0, "price": 38.75, "available": false },
+  { "name": "Levothyroxine", "quantity": 90, "price": 52.50, "available": true }
+]

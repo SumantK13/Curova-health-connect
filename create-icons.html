@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create PWA Icons</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        canvas { border: 1px solid #ccc; margin: 10px; }
+        .download-btn { 
+            margin: 10px; 
+            padding: 10px 20px; 
+            background: #0f766e; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        .download-btn:hover { background: #0d5d56; }
+        .icon-container { margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>PWA Icon Generator</h1>
+    <p>Click the download buttons to save the icons, then place them in the public folder:</p>
+    
+    <div class="icon-container">
+        <h3>192x192 Icon (Square)</h3>
+        <canvas id="canvas192" width="192" height="192"></canvas>
+        <br>
+        <button class="download-btn" onclick="downloadIcon('canvas192', 'pwa-192x192.png')">Download 192x192 PNG</button>
+    </div>
+    
+    <div class="icon-container">
+        <h3>512x512 Icon (Square)</h3>
+        <canvas id="canvas512" width="512" height="512"></canvas>
+        <br>
+        <button class="download-btn" onclick="downloadIcon('canvas512', 'pwa-512x512.png')">Download 512x512 PNG</button>
+    </div>
+    
+    <div class="icon-container">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Click both download buttons above</li>
+            <li>Save the files to your <code>public/</code> folder</li>
+            <li>Update manifest.json to use the PNG files</li>
+            <li>Refresh your browser to see the changes</li>
+        </ol>
+    </div>
+    
+    <script>
+        // Create 192x192 icon
+        const canvas192 = document.getElementById('canvas192');
+        const ctx192 = canvas192.getContext('2d');
+        
+        // Background with rounded corners
+        ctx192.fillStyle = '#0f766e';
+        ctx192.beginPath();
+        ctx192.roundRect(0, 0, 192, 192, 20);
+        ctx192.fill();
+        
+        // Add a subtle border
+        ctx192.strokeStyle = '#0d5d56';
+        ctx192.lineWidth = 2;
+        ctx192.stroke();
+        
+        // Text
+        ctx192.fillStyle = 'white';
+        ctx192.font = 'bold 72px Arial';
+        ctx192.textAlign = 'center';
+        ctx192.textBaseline = 'middle';
+        ctx192.fillText('H', 96, 96);
+        
+        // Create 512x512 icon
+        const canvas512 = document.getElementById('canvas512');
+        const ctx512 = canvas512.getContext('2d');
+        
+        // Background with rounded corners
+        ctx512.fillStyle = '#0f766e';
+        ctx512.beginPath();
+        ctx512.roundRect(0, 0, 512, 512, 50);
+        ctx512.fill();
+        
+        // Add a subtle border
+        ctx512.strokeStyle = '#0d5d56';
+        ctx512.lineWidth = 4;
+        ctx512.stroke();
+        
+        // Text
+        ctx512.fillStyle = 'white';
+        ctx512.font = 'bold 192px Arial';
+        ctx512.textAlign = 'center';
+        ctx512.textBaseline = 'middle';
+        ctx512.fillText('H', 256, 256);
+        
+        // Download function
+        function downloadIcon(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            console.log(`Downloaded ${filename}`);
+        }
+        
+        console.log('PWA Icon Generator loaded. Click the download buttons to get your icons.');
+    </script>
+</body>
+</html>
