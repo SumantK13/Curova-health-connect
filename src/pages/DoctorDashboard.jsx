@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../config/firebase';
 import { collection, query, where, onSnapshot, getDocs } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
 
 function DoctorDashboard() {
   const { currentUser, role } = useAuth();
+  const navigate = useNavigate();
   const [prescriptions, setPrescriptions] = useState([]);
   const [users, setUsers] = useState({});
   const [loading, setLoading] = useState(true);
@@ -101,7 +103,23 @@ function DoctorDashboard() {
   return (
     <div className="max-w-6xl mx-auto p-4">
       <div className="bg-white rounded-lg shadow-lg p-6">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Doctor Dashboard</h1>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+          <h1 className="text-3xl font-bold text-gray-900 mb-4 md:mb-0">Doctor Dashboard</h1>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => navigate('/prescriptions')}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium shadow-lg"
+            >
+              + Create Prescription
+            </button>
+            <button
+              onClick={() => navigate('/consult')}
+              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium"
+            >
+              Consult Patients
+            </button>
+          </div>
+        </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-blue-50 p-4 rounded-lg">

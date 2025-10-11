@@ -11,6 +11,8 @@ import Medicines from './pages/Medicines';
 import PatientManager from './components/PatientManager';
 import FirebaseTest from './components/FirebaseTest';
 import FirestoreRealtimeTest from './components/FirestoreRealtimeTest';
+import FirebaseConnectionTest from './components/FirebaseConnectionTest';
+import PrescriptionFlowTest from './components/PrescriptionFlowTest';
 import ErrorBoundary from './components/ErrorBoundary';
 import PrivateRoute from './components/PrivateRoute';
 import AdminDashboard from './pages/AdminDashboard';
@@ -41,9 +43,19 @@ function AppRoutes() {
     if (loadingRole) {
       return <div className="p-6 text-center">Loading...</div>;
     }
-    if (role === 'Admin') return <AdminDashboard />;
-    // No patient dashboard; non-admin users land on Home
-    return <Home />;
+    
+    // Redirect based on user role
+    switch (role) {
+      case 'Admin':
+        return <AdminDashboard />;
+      case 'Doctor':
+        return <DoctorDashboard />;
+      case 'Pharmacist':
+        return <PharmacistDashboard />;
+      case 'Patient':
+      default:
+        return <Home />;
+    }
   }
 
   return (
@@ -57,13 +69,29 @@ function AppRoutes() {
 
         <Route path="/vaccines-schemes" element={<VaccineAndSchemes />} />
         <Route path="/patients" element={<PatientManager />} />
-        <Route path="/prescriptions" element={<DoctorPrescription />} />
-        <Route path="/pharmacy" element={<PharmacistDashboard />} />
+        <Route 
+          path="/prescriptions" 
+          element={
+            <PrivateRoute requiredRole="Doctor">
+              <DoctorPrescription />
+            </PrivateRoute>
+          } 
+        />
+        <Route 
+          path="/pharmacy" 
+          element={
+            <PrivateRoute requiredRole="Pharmacist">
+              <PharmacistDashboard />
+            </PrivateRoute>
+          } 
+        />
         <Route path="/my-prescriptions" element={<MyPrescriptions />} />
         <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
         <Route path="/schedule-slots" element={<ScheduleSlots />} />
         <Route path="/firebase-test" element={<FirebaseTest />} />
         <Route path="/firestore-test" element={<FirestoreRealtimeTest />} />
+        <Route path="/firebase-diagnostics" element={<FirebaseConnectionTest />} />
+        <Route path="/prescription-test" element={<PrescriptionFlowTest />} />
         <Route 
           path="/dashboard" 
           element={
@@ -86,6 +114,22 @@ function AppRoutes() {
           element={
             <PrivateRoute requiredRole="Admin">
               <AdminDashboard />
+            </PrivateRoute>
+          } 
+        />
+        <Route 
+          path="/doctor-dashboard" 
+          element={
+            <PrivateRoute requiredRole="Doctor">
+              <DoctorDashboard />
+            </PrivateRoute>
+          } 
+        />
+        <Route 
+          path="/pharmacist-dashboard" 
+          element={
+            <PrivateRoute requiredRole="Pharmacist">
+              <PharmacistDashboard />
             </PrivateRoute>
           } 
         />

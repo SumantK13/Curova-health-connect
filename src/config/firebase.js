@@ -20,11 +20,23 @@ const app = initializeApp(firebaseConfig);
 
 // Initialize Firebase services
 export const auth = getAuth(app);
-export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ 
-    tabManager: persistentMultipleTabManager() 
-  })
-});
+
+// Initialize Firestore with error handling
+let db;
+try {
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ 
+      tabManager: persistentMultipleTabManager() 
+    })
+  });
+  console.log('Firestore initialized successfully');
+} catch (error) {
+  console.error('Error initializing Firestore:', error);
+  // Fallback to regular Firestore if persistent cache fails
+  db = initializeFirestore(app);
+}
+
+export { db };
 export const storage = getStorage(app);
 let analyticsInstance = null;
 try {

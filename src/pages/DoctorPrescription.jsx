@@ -16,8 +16,9 @@ function DoctorPrescription() {
   
   const [formData, setFormData] = useState({
     patientId: '',
+    pharmacistId: '',
     notes: '',
-    medicines: [{ name: '', dosage: '', duration: '' }]
+    medicines: [{ name: '', dosage: '', duration: '', quantity: '' }]
   });
 
   // Simple render test
@@ -74,7 +75,7 @@ function DoctorPrescription() {
   const addMedicine = () => {
     setFormData({
       ...formData,
-      medicines: [...formData.medicines, { name: '', dosage: '', duration: '' }]
+      medicines: [...formData.medicines, { name: '', dosage: '', duration: '', quantity: '' }]
     });
   };
 
@@ -98,7 +99,7 @@ function DoctorPrescription() {
     }
     
     const validMedicines = formData.medicines.filter(med => 
-      med.name.trim() && med.dosage.trim() && med.duration.trim()
+      med.name.trim() && med.dosage.trim() && med.duration.trim() && med.quantity.trim()
     );
     
     if (validMedicines.length === 0) {
@@ -110,8 +111,8 @@ function DoctorPrescription() {
     setMessage('');
 
     try {
-      // Auto-assign first pharmacist if available
-      const pharmacistId = pharmacists.length > 0 ? pharmacists[0].id : '';
+      // Use selected pharmacist or auto-assign first available
+      const pharmacistId = formData.pharmacistId || (pharmacists.length > 0 ? pharmacists[0].id : '');
       
       await addDoc(collection(db, 'prescriptions'), {
         patientId: formData.patientId,
@@ -120,14 +121,16 @@ function DoctorPrescription() {
         medicines: validMedicines,
         notes: formData.notes.trim(),
         status: 'Pending',
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       });
 
       setMessage('Prescription created successfully!');
       setFormData({
         patientId: '',
+        pharmacistId: '',
         notes: '',
-        medicines: [{ name: '', dosage: '', duration: '' }]
+        medicines: [{ name: '', dosage: '', duration: '', quantity: '' }]
       });
     } catch (error) {
       console.error('Error creating prescription:', error);
@@ -225,6 +228,25 @@ function DoctorPrescription() {
             </select>
           </div>
 
+          {/* Pharmacist Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Assign Pharmacist (Optional)
+            </label>
+            <select
+              value={formData.pharmacistId}
+              onChange={(e) => setFormData({ ...formData, pharmacistId: e.target.value })}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="">Auto-assign pharmacist...</option>
+              {pharmacists.map(pharmacist => (
+                <option key={pharmacist.id} value={pharmacist.id}>
+                  {pharmacist.name || pharmacist.email} ({pharmacist.email})
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Medicines */}
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -256,7 +278,7 @@ function DoctorPrescription() {
                     )}
                   </div>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1">
                         Medicine Name
@@ -279,6 +301,18 @@ function DoctorPrescription() {
                         onChange={(e) => updateMedicine(index, 'dosage', e.target.value)}
                         className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         placeholder="e.g., 500mg twice daily"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">
+                        Quantity
+                      </label>
+                      <input
+                        type="text"
+                        value={medicine.quantity}
+                        onChange={(e) => updateMedicine(index, 'quantity', e.target.value)}
+                        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        placeholder="e.g., 20 tablets"
                       />
                     </div>
                     <div>

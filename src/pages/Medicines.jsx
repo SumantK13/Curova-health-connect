@@ -1,26 +1,64 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { db } from '../config/firebase';
-import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, onSnapshot, orderBy, query, getDocs } from 'firebase/firestore';
+import medicinesData from '../data/medicines.json';
 
 function Medicines() {
   const [searchTerm, setSearchTerm] = useState('');
   const [medicines, setMedicines] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [usingFallback, setUsingFallback] = useState(false);
 
   useEffect(() => {
-    const q = query(collection(db, 'inventory'), orderBy('nameLower'));
-    const unsub = onSnapshot(q, (snap) => {
-      const items = snap.docs.map((d) => {
-        const data = d.data() || {};
-        return {
-          id: d.id,
-          name: data.name || 'Unknown',
-          quantity: typeof data.quantity === 'number' ? data.quantity : 0,
-          price: typeof data.price === 'number' ? data.price : 0,
-        };
-      });
-      setMedicines(items);
-    });
-    return () => unsub();
+    const loadMedicines = async () => {
+      setLoading(true);
+      setError(null);
+      
+      try {
+        // Try to load from Firestore first
+        const q = query(collection(db, 'inventory'), orderBy('nameLower'));
+        const snapshot = await getDocs(q);
+        
+        if (snapshot.empty) {
+          console.log('No medicines found in Firestore, using fallback data');
+          setUsingFallback(true);
+          setMedicines(medicinesData.map((med, index) => ({
+            id: `fallback-${index}`,
+            name: med.name,
+            quantity: med.quantity,
+            price: med.price,
+          })));
+        } else {
+          setUsingFallback(false);
+          const items = snapshot.docs.map((d) => {
+            const data = d.data() || {};
+            return {
+              id: d.id,
+              name: data.name || 'Unknown',
+              quantity: typeof data.quantity === 'number' ? data.quantity : 0,
+              price: typeof data.price === 'number' ? data.price : 0,
+            };
+          });
+          setMedicines(items);
+        }
+      } catch (firestoreError) {
+        console.error('Error loading from Firestore:', firestoreError);
+        console.log('Falling back to static data');
+        setUsingFallback(true);
+        setError('Firebase connection issue, using cached data');
+        setMedicines(medicinesData.map((med, index) => ({
+          id: `fallback-${index}`,
+          name: med.name,
+          quantity: med.quantity,
+          price: med.price,
+        })));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadMedicines();
   }, []);
 
   const filteredMedicines = useMemo(() => {
@@ -39,10 +77,37 @@ function Medicines() {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto p-4">
+        <div className="bg-white rounded-lg shadow-lg p-6">
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading medicines...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto p-4">
       <div className="bg-white rounded-lg shadow-lg p-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4 text-center">Medicines</h1>
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-2xl font-bold text-gray-900">Medicines</h1>
+          <div className="flex items-center space-x-2">
+            {usingFallback && (
+              <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">
+                Using cached data
+              </span>
+            )}
+            {error && (
+              <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">
+                Connection issue
+              </span>
+            )}
+          </div>
+        </div>
 
         <div className="mb-6">
           <input
