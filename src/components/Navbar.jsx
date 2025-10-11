@@ -55,7 +55,7 @@ function Navbar() {
               Home
             </NavLink>
             <NavLink to="/consult" className={({ isActive }) => desktopLinkClass(isActive)}>
-              {currentUser && role === 'Admin' ? 'Online Consultation' : 'Consult Doctor'}
+              {currentUser && (role === 'Admin' || role === 'Doctor') ? 'Online Consultation' : 'Consult Doctor'}
             </NavLink>
             <NavLink to="/records" className={({ isActive }) => desktopLinkClass(isActive)}>
               Health Records
@@ -63,15 +63,34 @@ function Navbar() {
             <NavLink to="/medicines" className={({ isActive }) => desktopLinkClass(isActive)}>
               Medicines
             </NavLink>
-            <NavLink to="/symptoms" className={({ isActive }) => desktopLinkClass(isActive)}>
-              AI Symptom Checker
-            </NavLink>
             <NavLink to="/vaccines-schemes" className={({ isActive }) => desktopLinkClass(isActive)}>
               Vaccines & Schemes
             </NavLink>
 
-            {currentUser && role === 'Admin' && (
-              <NavLink to="/admin-dashboard" className={({ isActive }) => desktopLinkClass(isActive)}>
+            {/* Role-based navigation */}
+            {currentUser && (role === 'Admin' || role === 'Doctor') && (
+              <>
+                <NavLink to="/schedule-slots" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Schedule Slots
+                </NavLink>
+                <NavLink to="/prescriptions" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Prescriptions
+                </NavLink>
+              </>
+            )}
+            {currentUser && role === 'Pharmacist' && (
+              <NavLink to="/pharmacy" className={({ isActive }) => desktopLinkClass(isActive)}>
+                Prescription Dashboard
+              </NavLink>
+            )}
+            {currentUser && role === 'Patient' && (
+              <NavLink to="/my-prescriptions" className={({ isActive }) => desktopLinkClass(isActive)}>
+                My Prescriptions
+              </NavLink>
+            )}
+
+            {currentUser && (role === 'Doctor' || role === 'Admin') && (
+              <NavLink to={role === 'Admin' ? '/admin-dashboard' : '/doctor-dashboard'} className={({ isActive }) => desktopLinkClass(isActive)}>
                 Dashboard
               </NavLink>
             )}
@@ -138,7 +157,7 @@ function Navbar() {
               Home
             </NavLink>
             <NavLink to="/consult" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-              {currentUser && role === 'Admin' ? 'Online Consultation' : 'Consult Doctor'}
+              {currentUser && (role === 'Admin' || role === 'Doctor') ? 'Online Consultation' : 'Consult Doctor'}
             </NavLink>
             <NavLink to="/records" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               Health Records
@@ -146,14 +165,34 @@ function Navbar() {
             <NavLink to="/medicines" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               Medicines
             </NavLink>
-            <NavLink to="/symptoms" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-              AI Symptom Checker
-            </NavLink>
             <NavLink to="/vaccines-schemes" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               Vaccines & Schemes
             </NavLink>
-            {currentUser && role === 'Admin' && (
-              <NavLink to="/admin-dashboard" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+            
+            {/* Role-based mobile navigation */}
+            {currentUser && (role === 'Admin' || role === 'Doctor') && (
+              <>
+                <NavLink to="/schedule-slots" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Schedule Slots
+                </NavLink>
+                <NavLink to="/prescriptions" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Prescriptions
+                </NavLink>
+              </>
+            )}
+            {currentUser && role === 'Pharmacist' && (
+              <NavLink to="/pharmacy" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                Prescription Dashboard
+              </NavLink>
+            )}
+            {currentUser && role === 'Patient' && (
+              <NavLink to="/my-prescriptions" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                My Prescriptions
+              </NavLink>
+            )}
+            
+            {currentUser && (role === 'Doctor' || role === 'Admin') && (
+              <NavLink to={role === 'Admin' ? '/admin-dashboard' : '/doctor-dashboard'} className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
                 Dashboard
               </NavLink>
             )}

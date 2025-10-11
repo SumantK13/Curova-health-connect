@@ -63,13 +63,18 @@ function Auth() {
           await updateUserProfile(formData.displayName);
         }
         const roleToSave = formData.role || 'Patient';
-        await setDoc(doc(db, 'users', user.uid), {
-          uid: user.uid,
-          email: user.email,
-          name: formData.displayName || '',
-          role: roleToSave,
-          createdAt: serverTimestamp()
-        });
+        try {
+          await setDoc(doc(db, 'users', user.uid), {
+            uid: user.uid,
+            email: user.email,
+            name: formData.displayName || '',
+            role: roleToSave,
+            createdAt: serverTimestamp()
+          });
+        } catch (firestoreError) {
+          console.error('Firestore error:', firestoreError);
+          // Account created but profile save failed - still allow login
+        }
         console.log('Signup successful!');
         navigate('/');
       }
@@ -95,12 +100,18 @@ function Auth() {
       if (uid) {
         const snap = await getDoc(doc(db, 'users', uid));
         if (!snap.exists()) {
-          await setDoc(doc(db, 'users', uid), {
-            uid,
-            email: authModule.getAuth().currentUser?.email || '',
-            role: 'Patient',
-            createdAt: serverTimestamp()
-          });
+          try {
+            await setDoc(doc(db, 'users', uid), {
+              uid,
+              email: authModule.getAuth().currentUser?.email || '',
+              name: authModule.getAuth().currentUser?.displayName || '',
+              role: 'Patient',
+              createdAt: serverTimestamp()
+            });
+          } catch (firestoreError) {
+            console.error('Firestore error during Google sign-in:', firestoreError);
+            // Account created but profile save failed - still allow login
+          }
         }
       }
       navigate('/');
@@ -273,6 +284,8 @@ function Auth() {
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white"
                   >
                     <option value="Patient">Patient</option>
+                    <option value="Doctor">Doctor</option>
+                    <option value="Pharmacist">Pharmacist</option>
                     <option value="Admin">Admin</option>
                   </select>
                 </div>

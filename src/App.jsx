@@ -7,7 +7,7 @@ import Profile from './pages/Profile';
 import ConsultDoctor from './pages/ConsultDoctor';
 import HealthRecords from './pages/HealthRecords';
 import Medicines from './pages/Medicines';
-import SymptomChecker from './pages/SymptomChecker';
+
 import PatientManager from './components/PatientManager';
 import FirebaseTest from './components/FirebaseTest';
 import FirestoreRealtimeTest from './components/FirestoreRealtimeTest';
@@ -18,6 +18,11 @@ import AdminUsers from './pages/AdminUsers';
 import AdminRecords from './pages/AdminRecords';
 import AdminConsultDoctor from './pages/AdminConsultDoctor';
 import VaccineAndSchemes from './components/VaccineAndSchemes';
+import DoctorPrescription from './pages/DoctorPrescription';
+import PharmacistDashboard from './pages/PharmacistDashboard';
+import MyPrescriptions from './pages/MyPrescriptions';
+import DoctorDashboard from './pages/DoctorDashboard';
+import ScheduleSlots from './pages/Admin/ScheduleSlots';
 import './App.css';
 import { useEffect, useState } from 'react';
 import { db } from './config/firebase';
@@ -49,9 +54,14 @@ function AppRoutes() {
         <Route path="/consult" element={<ConsultDoctor />} />
         <Route path="/records" element={<HealthRecords />} />
         <Route path="/medicines" element={<Medicines />} />
-        <Route path="/symptoms" element={<SymptomChecker />} />
+
         <Route path="/vaccines-schemes" element={<VaccineAndSchemes />} />
         <Route path="/patients" element={<PatientManager />} />
+        <Route path="/prescriptions" element={<DoctorPrescription />} />
+        <Route path="/pharmacy" element={<PharmacistDashboard />} />
+        <Route path="/my-prescriptions" element={<MyPrescriptions />} />
+        <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
+        <Route path="/schedule-slots" element={<ScheduleSlots />} />
         <Route path="/firebase-test" element={<FirebaseTest />} />
         <Route path="/firestore-test" element={<FirestoreRealtimeTest />} />
         <Route 

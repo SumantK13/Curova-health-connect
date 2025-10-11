@@ -1,3 +1,7 @@
+// AI Symptom Checker feature has been removed
+// This component is no longer used in the application
+
+/*
 import React from 'react';
 
 function SymptomChecker() {
@@ -20,3 +24,4 @@ function SymptomChecker() {
 }
 
 export default SymptomChecker;
+*/
