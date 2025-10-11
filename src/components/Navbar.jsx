@@ -19,29 +19,38 @@ function Navbar() {
 
   function desktopLinkClass(isActive) {
     return isActive
-      ? 'text-blue-600 font-semibold transition-colors'
-      : 'text-gray-600 hover:text-blue-600 transition-colors';
+      ? 'text-emerald-700 font-semibold border-b-2 border-emerald-600 pb-1'
+      : 'text-gray-700 hover:text-emerald-600 hover:border-b-2 hover:border-emerald-400 pb-1 transition-all duration-200';
   }
 
   function mobileLinkClass(isActive) {
     return (
-      'block px-3 py-2 text-base font-medium rounded-md transition-colors ' +
+      'block px-3 py-2 rounded-md text-base font-medium transition-colors ' +
       (isActive
-        ? 'text-blue-700 bg-blue-50'
-        : 'text-gray-600 hover:text-blue-600 hover:bg-gray-50')
+        ? 'bg-emerald-50 text-emerald-700 font-semibold'
+        : 'text-gray-700 hover:text-emerald-700 hover:bg-emerald-50')
     );
   }
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200">
+    <nav className="backdrop-blur-md bg-white/90 shadow-sm border-b border-gray-200 sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
-          <Link to="/" className="flex items-center space-x-2">
-            <img src={navLogo} alt="Health Connect" className="w-8 h-8 rounded-lg object-contain" />
-            <span className="text-xl font-bold text-gray-900">Health Connect</span>
+          
+          {/* Logo + Brand */}
+          <Link to="/" className="flex items-center space-x-2 group">
+            <img
+              src={navLogo}
+              alt="Curova Health"
+              className="w-9 h-9 rounded-lg object-cover group-hover:scale-105 transition-transform"
+            />
+            <span className="text-2xl font-bold text-emerald-700 tracking-tight">
+              Curova <span className="text-gray-900">Health</span>
+            </span>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-8">
+          {/* Desktop Links */}
+          <div className="hidden md:flex items-center space-x-6">
             <NavLink to="/" className={({ isActive }) => desktopLinkClass(isActive)} end>
               Home
             </NavLink>
@@ -55,11 +64,12 @@ function Navbar() {
               Medicines
             </NavLink>
             <NavLink to="/symptoms" className={({ isActive }) => desktopLinkClass(isActive)}>
-              AI-symptom-checker
+              AI Symptom Checker
             </NavLink>
             <NavLink to="/vaccines-schemes" className={({ isActive }) => desktopLinkClass(isActive)}>
               Vaccines & Schemes
             </NavLink>
+
             {currentUser && role === 'Admin' && (
               <NavLink to="/admin-dashboard" className={({ isActive }) => desktopLinkClass(isActive)}>
                 Dashboard
@@ -72,13 +82,43 @@ function Navbar() {
             )}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          {/* Right Section (Auth Buttons) */}
+          <div className="flex items-center space-x-4">
+            {currentUser ? (
+              <>
+                <span className="hidden md:block text-sm text-gray-700">
+                  Welcome,&nbsp;
+                  <span className="font-medium text-emerald-700">
+                    {currentUser.displayName || currentUser.email}
+                  </span>
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-all"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/auth"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-all"
+              >
+                Sign In
+              </Link>
+            )}
+
+            {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-600 hover:text-blue-600 transition-colors"
+              className="md:hidden text-gray-700 hover:text-emerald-700 transition-colors"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                className="w-7 h-7"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 {isMobileMenuOpen ? (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 ) : (
@@ -87,93 +127,38 @@ function Navbar() {
               </svg>
             </button>
           </div>
-
-          <div className="flex items-center space-x-4">
-            {currentUser ? (
-              <div className="flex items-center space-x-4">
-                <span className="text-sm text-gray-700 hidden md:block">
-                  Welcome, {currentUser.displayName || currentUser.email}
-                </span>
-                <button
-                  onClick={handleLogout}
-                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-4">
-                <Link to="/auth" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                  Sign In
-                </Link>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 
-      {/* Mobile navigation menu */}
+      {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-gray-200">
+        <div className="md:hidden bg-white border-t border-gray-100 shadow-inner animate-slideDown">
           <div className="px-2 pt-2 pb-3 space-y-1">
-            <NavLink 
-              to="/" 
-              className={({ isActive }) => mobileLinkClass(isActive)}
-              onClick={() => setIsMobileMenuOpen(false)}
-              end
-            >
+            <NavLink to="/" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)} end>
               Home
             </NavLink>
-            <NavLink 
-              to="/consult" 
-              className={({ isActive }) => mobileLinkClass(isActive)}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
+            <NavLink to="/consult" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               {currentUser && role === 'Admin' ? 'Online Consultation' : 'Consult Doctor'}
             </NavLink>
-            <NavLink 
-              to="/records" 
-              className={({ isActive }) => mobileLinkClass(isActive)}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
+            <NavLink to="/records" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               Health Records
             </NavLink>
-            <NavLink 
-              to="/medicines" 
-              className={({ isActive }) => mobileLinkClass(isActive)}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
+            <NavLink to="/medicines" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               Medicines
             </NavLink>
-            <NavLink 
-              to="/symptoms" 
-              className={({ isActive }) => mobileLinkClass(isActive)}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              AI-symptom-checker
+            <NavLink to="/symptoms" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+              AI Symptom Checker
             </NavLink>
-            <NavLink 
-              to="/vaccines-schemes" 
-              className={({ isActive }) => mobileLinkClass(isActive)}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
+            <NavLink to="/vaccines-schemes" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
               Vaccines & Schemes
             </NavLink>
             {currentUser && role === 'Admin' && (
-              <NavLink 
-                to="/admin-dashboard" 
-                className={({ isActive }) => mobileLinkClass(isActive)}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
+              <NavLink to="/admin-dashboard" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
                 Dashboard
               </NavLink>
             )}
             {currentUser && (
-              <NavLink 
-                to="/profile" 
-                className={({ isActive }) => mobileLinkClass(isActive)}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
+              <NavLink to="/profile" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
                 Profile
               </NavLink>
             )}

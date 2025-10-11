@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sendButton = document.getElementById('send-button');
     const languageSelector = document.getElementById('lang');
 
-    const API_PROXY_URL = 'http://localhost:3001/api/gemini-chat';
+    const API_PROXY_URL = 'http://localhost:4000/api/gemini-chat';
 
     const SYSTEM_INSTRUCTION = `
 You are a caring doctor chatbot. All answers must follow this format:

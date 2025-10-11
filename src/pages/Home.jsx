@@ -34,39 +34,49 @@ function Home() {
   ];
 
   return (
-    <div className="w-full">
-      {/* Hero Section */}
+    <div className="w-full font-sans">
+      {/* 🌄 Hero Section */}
       <section
-        className="relative w-screen left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] mt-[-2rem] min-h-[70vh] md:min-h-[80vh] flex items-center"
-        style={{ backgroundImage: `url(${homeBg})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}
+        className="relative w-screen left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] mt-[-2rem] min-h-[75vh] md:min-h-[85vh] flex items-center justify-center"
+        style={{ backgroundImage: `url(${homeBg})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
       >
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-6 py-16">
-          <div className="max-w-2xl">
-            <p className="text-sm md:text-base tracking-wide text-gray-100/90 uppercase mb-3">
-              Bringing Healthcare to Rural Areas
-            </p>
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-8">
-              Better Healthcare Access for  Villages
-            </h1>
-            <div className="flex flex-col sm:flex-row gap-4">
-            <Link to={currentUser ? '/profile' : '/auth'} className="inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 text-base font-semibold shadow-lg transition">
-                Get Started
-              </Link>
-              <a href="#about" className="inline-flex items-center justify-center rounded-lg border border-white/80 text-white hover:bg-white hover:text-gray-900 px-6 py-3 text-base font-semibold transition">
-                Learn More
-              </a>
-            </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-transparent" />
+        <div className="relative z-10 text-center max-w-3xl px-6 py-12">
+          <p className="text-sm md:text-base tracking-wider text-emerald-200 uppercase mb-3">
+            Bridging Healthcare Gaps in Villages
+          </p>
+          <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6 drop-shadow-lg">
+            Better Healthcare Access for Rural Areas
+          </h1>
+          <p className="text-lg text-gray-100 mb-8 max-w-2xl mx-auto">
+            Curova Health brings doctors, medicines, and records to every village — anytime, anywhere.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <Link
+              to={currentUser ? '/profile' : '/auth'}
+              className="inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-base font-semibold shadow-lg hover:shadow-emerald-200/40 transition"
+            >
+              Get Started
+            </Link>
+            <a
+              href="#about"
+              className="inline-flex items-center justify-center rounded-lg border border-white/80 text-white hover:bg-white hover:text-gray-900 px-6 py-3 text-base font-semibold transition"
+            >
+              Learn More
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Service Icons Section */}
-      <section className="max-w-7xl mx-auto px-6 -mt-10 md:-mt-12 relative z-20">
+      {/* 🩺 Services Section */}
+      <section className="max-w-7xl mx-auto px-6 -mt-10 md:-mt-14 relative z-20">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
           {services.map((s) => (
-            <div key={s.label} className="group bg-white rounded-xl shadow-sm hover:shadow-lg transition transform hover:-translate-y-0.5 hover:scale-[1.02] p-5 flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center mb-3 group-hover:bg-red-50 group-hover:text-red-600 transition">
+            <div
+              key={s.label}
+              className="group bg-white/90 backdrop-blur-md rounded-xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1 hover:scale-[1.02] p-5 flex flex-col items-center text-center border border-transparent hover:border-emerald-100"
+            >
+              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 group-hover:bg-emerald-100 transition">
                 {s.icon}
               </div>
               <span className="text-sm md:text-base font-medium text-gray-800">{s.label}</span>
@@ -75,29 +85,31 @@ function Home() {
         </div>
       </section>
 
-      {/* About / Problem Section */}
+      {/* 💡 About Section */}
       <section id="about" className="bg-white">
         <div className="max-w-4xl mx-auto px-6 py-16 md:py-20 text-center">
-          <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mb-6">Healthcare Challenges in Rural Areas</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Healthcare Challenges in Rural Areas</h2>
           <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-            Rural areas face major healthcare challenges. </p>
+            Rural areas face limited access to medical facilities, delayed treatment, and lack of record digitization. Curova Health simplifies
+            these challenges by providing telemedicine, digital records, and real-time medicine access — all in one place.
+          </p>
         </div>
       </section>
 
-      {/* Impact / Outcomes Section */}
-      <section className="bg-gray-50">
+      {/* 🌱 Solutions / Impact Section */}
+      <section className="bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-5xl mx-auto px-6 py-16 md:py-20">
-          <h2 className="text-2xl md:text-4xl font-bold text-gray-900 text-center mb-10">Our Solution for Rural Healthcare</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center mb-10">Our Solution for Rural Healthcare</h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             {[
               'Multilingual Telemedicine App',
-              'Digital Health Records (offline access)',
+              'Digital Health Records with Offline Access',
               'Real-time Medicine Availability',
               'AI-powered Symptom Checker',
-              'Scalable Rural Health Model',
+              'Scalable and Inclusive Health Model',
             ].map((item) => (
-              <li key={item} className="flex items-start gap-3 bg-white rounded-xl p-4 shadow-sm">
-                <span className="mt-1 inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 text-green-700">
+              <li key={item} className="flex items-start gap-3 bg-white rounded-xl p-4 shadow-md hover:shadow-lg transition border border-gray-100 hover:border-emerald-100">
+                <span className="mt-1 inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700">
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>

@@ -26,7 +26,7 @@ body, .chat-container, .chat-window, .chat-input-area input, .chat-input-area bu
 }
 
 .chat-header {
-    background-color: #007bff;
+    background-color: #4CAF50;
     color: white;
     padding: 15px 20px;
     border-top-left-radius: 12px;
@@ -82,7 +82,7 @@ body, .chat-container, .chat-window, .chat-input-area input, .chat-input-area bu
 }
 
 .user-message {
-    background-color: #007bff;
+    background-color: #4CAF50;
     color: white;
     margin-left: auto;
     border-bottom-right-radius: 4px; /* Slight adjustment for visual flow */
@@ -115,7 +115,7 @@ body, .chat-container, .chat-window, .chat-input-area input, .chat-input-area bu
 }
 
 #user-input:focus {
-    border-color: #007bff;
+    border-color: #4CAF50;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
