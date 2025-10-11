@@ -28,6 +28,7 @@ function Medicines() {
             name: med.name,
             quantity: med.quantity,
             price: med.price,
+            expiry: null,
           })));
         } else {
           setUsingFallback(false);
@@ -38,6 +39,7 @@ function Medicines() {
               name: data.name || 'Unknown',
               quantity: typeof data.quantity === 'number' ? data.quantity : 0,
               price: typeof data.price === 'number' ? data.price : 0,
+              expiry: data.expiry || null,
             };
           });
           setMedicines(items);
@@ -68,7 +70,10 @@ function Medicines() {
   }, [medicines, searchTerm]);
 
   const getAvailabilityStatus = (medicine) => {
-    if (!medicine.quantity || medicine.quantity === 0) {
+    const isExpired = medicine.expiry && new Date(medicine.expiry) < new Date();
+    if (isExpired) {
+      return { text: 'Expired', class: 'bg-red-100 text-red-800' };
+    } else if (!medicine.quantity || medicine.quantity === 0) {
       return { text: 'Out of Stock', class: 'bg-red-100 text-red-800' };
     } else if (medicine.quantity <= 30) {
       return { text: 'Low Stock', class: 'bg-yellow-100 text-yellow-800' };
@@ -133,6 +138,9 @@ function Medicines() {
                   Price (₹)
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Expiry
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Availability
                 </th>
               </tr>
@@ -149,7 +157,10 @@ function Medicines() {
                       {m.quantity}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {`₹${(m.price && m.price > 0 ? m.price : 199).toFixed(2)}`}
+                      {m.price && m.price > 0 ? `₹${m.price.toFixed(2)}` : 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {m.expiry ? new Date(m.expiry).toLocaleDateString() : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${availability.class}`}>
@@ -161,7 +172,7 @@ function Medicines() {
               })}
               {filteredMedicines.length === 0 && (
                 <tr>
-                  <td colSpan="4" className="px-6 py-6 text-center text-gray-500">
+                  <td colSpan="5" className="px-6 py-6 text-center text-gray-500">
                     No medicines found.
                   </td>
                 </tr>

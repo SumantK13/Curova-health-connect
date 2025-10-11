@@ -54,18 +54,29 @@ function Navbar() {
             <NavLink to="/" className={({ isActive }) => desktopLinkClass(isActive)} end>
               Home
             </NavLink>
-            <NavLink to="/consult" className={({ isActive }) => desktopLinkClass(isActive)}>
-              {currentUser && (role === 'Admin' || role === 'Doctor') ? 'Online Consultation' : 'Consult Doctor'}
-            </NavLink>
-            <NavLink to="/records" className={({ isActive }) => desktopLinkClass(isActive)}>
-              Health Records
-            </NavLink>
-            <NavLink to="/medicines" className={({ isActive }) => desktopLinkClass(isActive)}>
-              Medicines
-            </NavLink>
-            <NavLink to="/vaccines-schemes" className={({ isActive }) => desktopLinkClass(isActive)}>
-              Vaccines & Schemes
-            </NavLink>
+            {/* Hide Online Consultation, Health Records, Medicines, and Vaccines & Schemes for Doctor and Pharmacist */}
+            {currentUser && role !== 'Doctor' && role !== 'Pharmacist' && (
+              <>
+                <NavLink to="/consult" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Consult Doctor
+                </NavLink>
+                <NavLink to="/records" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Health Records
+                </NavLink>
+                <NavLink to="/medicines" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Medicines
+                </NavLink>
+                <NavLink to="/vaccines-schemes" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Vaccines & Schemes
+                </NavLink>
+              </>
+            )}
+            {/* Show Online Consultation only for Admin (not Doctor or Pharmacist) */}
+            {currentUser && role === 'Admin' && (
+              <NavLink to="/consult" className={({ isActive }) => desktopLinkClass(isActive)}>
+                Online Consultation
+              </NavLink>
+            )}
 
             {/* Role-based navigation */}
             {currentUser && (role === 'Admin' || role === 'Doctor') && (
@@ -79,9 +90,14 @@ function Navbar() {
               </>
             )}
             {currentUser && role === 'Pharmacist' && (
-              <NavLink to="/pharmacy" className={({ isActive }) => desktopLinkClass(isActive)}>
-                Prescription Dashboard
-              </NavLink>
+              <>
+                <NavLink to="/pharmacy" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Prescription Dashboard
+                </NavLink>
+                <NavLink to="/pharmacy-stock" className={({ isActive }) => desktopLinkClass(isActive)}>
+                  Stock Management
+                </NavLink>
+              </>
             )}
             {currentUser && role === 'Patient' && (
               <NavLink to="/my-prescriptions" className={({ isActive }) => desktopLinkClass(isActive)}>
@@ -156,18 +172,29 @@ function Navbar() {
             <NavLink to="/" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)} end>
               Home
             </NavLink>
-            <NavLink to="/consult" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-              {currentUser && (role === 'Admin' || role === 'Doctor') ? 'Online Consultation' : 'Consult Doctor'}
-            </NavLink>
-            <NavLink to="/records" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-              Health Records
-            </NavLink>
-            <NavLink to="/medicines" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-              Medicines
-            </NavLink>
-            <NavLink to="/vaccines-schemes" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-              Vaccines & Schemes
-            </NavLink>
+            {/* Hide Online Consultation, Health Records, Medicines, and Vaccines & Schemes for Doctor and Pharmacist */}
+            {currentUser && role !== 'Doctor' && role !== 'Pharmacist' && (
+              <>
+                <NavLink to="/consult" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Consult Doctor
+                </NavLink>
+                <NavLink to="/records" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Health Records
+                </NavLink>
+                <NavLink to="/medicines" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Medicines
+                </NavLink>
+                <NavLink to="/vaccines-schemes" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Vaccines & Schemes
+                </NavLink>
+              </>
+            )}
+            {/* Show Online Consultation only for Admin (not Doctor or Pharmacist) */}
+            {currentUser && role === 'Admin' && (
+              <NavLink to="/consult" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                Online Consultation
+              </NavLink>
+            )}
             
             {/* Role-based mobile navigation */}
             {currentUser && (role === 'Admin' || role === 'Doctor') && (
@@ -181,9 +208,14 @@ function Navbar() {
               </>
             )}
             {currentUser && role === 'Pharmacist' && (
-              <NavLink to="/pharmacy" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
-                Prescription Dashboard
-              </NavLink>
+              <>
+                <NavLink to="/pharmacy" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Prescription Dashboard
+                </NavLink>
+                <NavLink to="/pharmacy-stock" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>
+                  Stock Management
+                </NavLink>
+              </>
             )}
             {currentUser && role === 'Patient' && (
               <NavLink to="/my-prescriptions" className={({ isActive }) => mobileLinkClass(isActive)} onClick={() => setIsMobileMenuOpen(false)}>

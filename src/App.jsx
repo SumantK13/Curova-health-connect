@@ -25,6 +25,7 @@ import PharmacistDashboard from './pages/PharmacistDashboard';
 import MyPrescriptions from './pages/MyPrescriptions';
 import DoctorDashboard from './pages/DoctorDashboard';
 import ScheduleSlots from './pages/Admin/ScheduleSlots';
+import PharmacyStock from './pages/PharmacyStock';
 import './App.css';
 import { useEffect, useState } from 'react';
 import { db } from './config/firebase';
@@ -82,6 +83,14 @@ function AppRoutes() {
           element={
             <PrivateRoute requiredRole="Pharmacist">
               <PharmacistDashboard />
+            </PrivateRoute>
+          } 
+        />
+        <Route 
+          path="/pharmacy-stock" 
+          element={
+            <PrivateRoute requiredRole="Pharmacist">
+              <PharmacyStock />
             </PrivateRoute>
           } 
         />

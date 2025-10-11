@@ -377,7 +377,14 @@ function PharmacistDashboard() {
         ) : (
           <div className="space-y-4">
             {prescriptions.map((prescription) => {
-              const patient = users[prescription.patientId] || {};
+              // Use patientDetails if available, otherwise fallback to user lookup
+              const patientName = prescription.patientDetails?.name || 
+                                 (prescription.patientId && users[prescription.patientId]?.name) ||
+                                 (prescription.patientId && users[prescription.patientId]?.email) ||
+                                 'Unknown Patient';
+              const patientEmail = prescription.patientDetails?.email || 
+                                  (prescription.patientId && users[prescription.patientId]?.email) ||
+                                  '';
               const doctor = users[prescription.doctorId] || {};
               
               return (
@@ -385,8 +392,13 @@ function PharmacistDashboard() {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900">
-                        Patient: {patient.name || patient.email || 'Unknown Patient'}
+                        Patient: {patientName}
                       </h3>
+                      {patientEmail && (
+                        <p className="text-sm text-gray-600">
+                          Email: {patientEmail}
+                        </p>
+                      )}
                       <p className="text-sm text-gray-600">
                         Doctor: {doctor.name || doctor.email || 'Unknown Doctor'}
                       </p>

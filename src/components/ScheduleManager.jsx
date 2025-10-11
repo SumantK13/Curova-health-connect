@@ -53,7 +53,12 @@ function ScheduleManager({ currentUser }) {
     try {
       let docId = doctorDocId;
       if (!docId) {
-        const created = await addDoc(collection(db, 'doctors'), { uid: currentUser.uid, name: currentUser.displayName || 'Doctor', slots: [] });
+        const created = await addDoc(collection(db, 'doctors'), { 
+          uid: currentUser.uid, 
+          name: currentUser.displayName || 'Doctor', 
+          speciality: 'General Physician',
+          slots: [] 
+        });
         docId = created.id;
         setDoctorDocId(docId);
       }

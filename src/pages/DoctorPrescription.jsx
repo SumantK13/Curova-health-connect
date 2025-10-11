@@ -7,7 +7,6 @@ function DoctorPrescription() {
   console.log('DoctorPrescription component loaded');
   
   const { currentUser, role } = useAuth();
-  const [patients, setPatients] = useState([]);
   const [pharmacists, setPharmacists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -15,7 +14,14 @@ function DoctorPrescription() {
   const [error, setError] = useState('');
   
   const [formData, setFormData] = useState({
-    patientId: '',
+    patientDetails: {
+      name: '',
+      email: '',
+      age: '',
+      gender: '',
+      diagnosis: '',
+      nextAppointmentDate: ''
+    },
     pharmacistId: '',
     notes: '',
     medicines: [{ name: '', dosage: '', duration: '', quantity: '' }]
@@ -35,23 +41,14 @@ function DoctorPrescription() {
   useEffect(() => {
     console.log('useEffect running, currentUser:', currentUser?.email, 'role:', role);
     if (currentUser) {
-      loadUsersData();
+      loadPharmacistsData();
     }
   }, [currentUser]);
 
-  const loadUsersData = async () => {
+  const loadPharmacistsData = async () => {
     try {
-      console.log('Loading users data...');
+      console.log('Loading pharmacists data...');
       const usersRef = collection(db, 'users');
-      
-      // Get patients
-      const patientsQuery = query(usersRef, where('role', '==', 'Patient'));
-      const patientsSnap = await getDocs(patientsQuery);
-      const patientsData = patientsSnap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      console.log('Patients found:', patientsData.length);
       
       // Get pharmacists
       const pharmacistsQuery = query(usersRef, where('role', '==', 'Pharmacist'));
@@ -62,11 +59,10 @@ function DoctorPrescription() {
       }));
       console.log('Pharmacists found:', pharmacistsData.length);
       
-      setPatients(patientsData);
       setPharmacists(pharmacistsData);
     } catch (error) {
-      console.error('Error loading users:', error);
-      setError('Error loading users: ' + error.message);
+      console.error('Error loading pharmacists:', error);
+      setError('Error loading pharmacists: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -93,8 +89,29 @@ function DoctorPrescription() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.patientId) {
-      setMessage('Please select a patient');
+    // Validate patient details
+    if (!formData.patientDetails.name.trim()) {
+      setMessage('Please enter patient name');
+      return;
+    }
+    if (!formData.patientDetails.email.trim()) {
+      setMessage('Please enter patient email');
+      return;
+    }
+    if (!formData.patientDetails.age.trim()) {
+      setMessage('Please enter patient age');
+      return;
+    }
+    if (!formData.patientDetails.gender.trim()) {
+      setMessage('Please select patient gender');
+      return;
+    }
+    if (!formData.patientDetails.diagnosis.trim()) {
+      setMessage('Please enter diagnosis');
+      return;
+    }
+    if (!formData.patientDetails.nextAppointmentDate.trim()) {
+      setMessage('Please select next appointment date');
       return;
     }
     
@@ -115,7 +132,7 @@ function DoctorPrescription() {
       const pharmacistId = formData.pharmacistId || (pharmacists.length > 0 ? pharmacists[0].id : '');
       
       await addDoc(collection(db, 'prescriptions'), {
-        patientId: formData.patientId,
+        patientDetails: formData.patientDetails,
         doctorId: currentUser.uid,
         pharmacistId,
         medicines: validMedicines,
@@ -127,7 +144,14 @@ function DoctorPrescription() {
 
       setMessage('Prescription created successfully!');
       setFormData({
-        patientId: '',
+        patientDetails: {
+          name: '',
+          email: '',
+          age: '',
+          gender: '',
+          diagnosis: '',
+          nextAppointmentDate: ''
+        },
         pharmacistId: '',
         notes: '',
         medicines: [{ name: '', dosage: '', duration: '', quantity: '' }]
@@ -165,19 +189,6 @@ function DoctorPrescription() {
     );
   }
 
-  if (patients.length === 0) {
-    return (
-      <div className="max-w-4xl mx-auto p-4">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">Create Prescription</h1>
-          <div className="text-center py-8 text-gray-500">
-            <p className="text-lg mb-2">No patients found</p>
-            <p className="text-sm">Please register at least one patient account first.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-4xl mx-auto p-4">
@@ -193,7 +204,7 @@ function DoctorPrescription() {
         <div className="mb-4 text-sm text-gray-600">
           <p>Role: {role}</p>
           <p>Email: {currentUser?.email}</p>
-          <p>Patients: {patients.length}</p>
+          <p>Pharmacists: {pharmacists.length}</p>
           <p>Loading: {loading ? 'Yes' : 'No'}</p>
         </div>
         
@@ -208,24 +219,112 @@ function DoctorPrescription() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Patient Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Select Patient *
-            </label>
-            <select
-              value={formData.patientId}
-              onChange={(e) => setFormData({ ...formData, patientId: e.target.value })}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              required
-            >
-              <option value="">Choose a patient...</option>
-              {patients.map(patient => (
-                <option key={patient.id} value={patient.id}>
-                  {patient.name || patient.email} ({patient.email})
-                </option>
-              ))}
-            </select>
+          {/* Patient Details Form */}
+          <div className="bg-gray-50 rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Patient Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Patient Name *
+                </label>
+                <input
+                  type="text"
+                  value={formData.patientDetails.name}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    patientDetails: { ...formData.patientDetails, name: e.target.value }
+                  })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Enter patient's full name"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  value={formData.patientDetails.email}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    patientDetails: { ...formData.patientDetails, email: e.target.value }
+                  })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Enter patient's email address"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Age *
+                </label>
+                <input
+                  type="number"
+                  value={formData.patientDetails.age}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    patientDetails: { ...formData.patientDetails, age: e.target.value }
+                  })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Enter age"
+                  min="1"
+                  max="120"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Gender *
+                </label>
+                <select
+                  value={formData.patientDetails.gender}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    patientDetails: { ...formData.patientDetails, gender: e.target.value }
+                  })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  required
+                >
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Next Appointment Date *
+                </label>
+                <input
+                  type="date"
+                  value={formData.patientDetails.nextAppointmentDate}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    patientDetails: { ...formData.patientDetails, nextAppointmentDate: e.target.value }
+                  })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  min={new Date().toISOString().split('T')[0]}
+                  required
+                />
+              </div>
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Diagnosis *
+              </label>
+              <textarea
+                value={formData.patientDetails.diagnosis}
+                onChange={(e) => setFormData({
+                  ...formData,
+                  patientDetails: { ...formData.patientDetails, diagnosis: e.target.value }
+                })}
+                rows={3}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                placeholder="Enter diagnosis details"
+                required
+              />
+            </div>
           </div>
 
           {/* Pharmacist Selection */}

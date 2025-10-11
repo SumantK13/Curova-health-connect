@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { JitsiMeeting } from '@jitsi/react-sdk';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../config/firebase';
 
 function ConsultDoctor() {
   const { role } = useAuth();
@@ -13,29 +15,29 @@ function ConsultDoctor() {
     }
   }, [role, navigate]);
 
-  const doctors = [
-    {
-      id: 1,
-      name: 'Dr. Amandeep Singh',
-      speciality: 'General Physician',
-      slots: {
-        '2025-09-18': ['10:00 AM', '11:30 AM'],
-        '2025-09-19': ['09:30 AM', '12:00 PM']
-      }
-    },
-    {
-      id: 2,
-      name: 'Dr. Neha Sharma',
-      speciality: 'Pediatrician',
-      slots: {
-        '2025-09-18': ['02:00 PM', '03:00 PM'],
-        '2025-09-19': ['11:00 AM', '01:00 PM']
-      }
-    }
-  ];
+  const [doctors, setDoctors] = useState([]);
 
   const [selectedDate, setSelectedDate] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    loadDoctors();
+  }, []);
+
+  const loadDoctors = async () => {
+    try {
+      const doctorsSnap = await getDocs(collection(db, 'doctors'));
+      const doctorsList = doctorsSnap.docs.map(doc => ({
+        id: doc.id,
+        name: doc.data().name || 'Doctor',
+        speciality: doc.data().speciality || 'General Physician',
+        slots: doc.data().slots || []
+      }));
+      setDoctors(doctorsList);
+    } catch (error) {
+      console.error('Error loading doctors:', error);
+    }
+  };
   const [filteredDoctors, setFilteredDoctors] = useState([]);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [selectedTime, setSelectedTime] = useState('');
@@ -50,7 +52,10 @@ function ConsultDoctor() {
     if (!selectedDate) return;
     setLoading(true);
     setTimeout(() => {
-      const list = doctors.filter((d) => d.slots?.[selectedDate]?.length > 0);
+      const list = doctors.filter((d) => {
+        const daySlot = d.slots.find(slot => slot.date === selectedDate);
+        return daySlot && daySlot.times && daySlot.times.length > 0;
+      });
       setFilteredDoctors(list);
       setSelectedDoctor(null);
       setSelectedTime('');
@@ -127,22 +132,25 @@ function ConsultDoctor() {
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        {doctor.slots[selectedDate].map((time) => {
-                          const isSelected = selectedDoctor?.id === doctor.id && selectedTime === time;
-                          return (
-                            <button
-                              key={time}
-                              onClick={() => handleSelectSlot(doctor, time)}
-                              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 
-                                ${isSelected
-                                  ? 'bg-green-600 text-white shadow-md'
-                                  : 'bg-gray-100 hover:bg-blue-100 text-gray-700'
-                                }`}
-                            >
-                              {time}
-                            </button>
-                          );
-                        })}
+                        {(() => {
+                          const daySlot = doctor.slots.find(slot => slot.date === selectedDate);
+                          return (daySlot?.times || []).map((time) => {
+                            const isSelected = selectedDoctor?.id === doctor.id && selectedTime === time;
+                            return (
+                              <button
+                                key={time}
+                                onClick={() => handleSelectSlot(doctor, time)}
+                                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 
+                                  ${isSelected
+                                    ? 'bg-green-600 text-white shadow-md'
+                                    : 'bg-gray-100 hover:bg-blue-100 text-gray-700'
+                                  }`}
+                              >
+                                {time}
+                              </button>
+                            );
+                          });
+                        })()}
                       </div>
                     </div>
                   ))}
